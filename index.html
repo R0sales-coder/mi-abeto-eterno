@@ -1,1 +1,69 @@
-
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Abeto Eterno 🎄</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(#071a2e,#0b3d2e);color:white;text-align:center;padding:20px}
+h1{color:#ffd966}
+.tree{font-size:150px;animation:glow 1.5s infinite alternate}
+@keyframes glow{from{filter:drop-shadow(0 0 5px gold)}to{filter:drop-shadow(0 0 25px #ff5)}}
+.card{background:rgba(255,255,255,.12);padding:20px;border-radius:20px;max-width:450px;margin:20px auto}
+input,textarea{width:90%;padding:12px;margin:8px 0;border:0;border-radius:10px;font-size:16px}
+button{background:#c62828;color:white;border:0;padding:13px 25px;border-radius:25px;font-size:17px;cursor:pointer}
+.admin{background:transparent;font-size:13px;opacity:.7;margin-top:30px}
+.gift{background:white;color:#222;text-align:left;padding:12px;border-radius:12px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="tree">🎄</div>
+<h1>Mi Abeto Eterno</h1>
+<p>Déjame un regalo debajo del árbol 🎁<br>Solo yo podré leerlo.</p>
+<div class="card">
+<input id="nombre" maxlength="49" placeholder="Tu nombre">
+<textarea id="mensaje" maxlength="499" rows="4" placeholder="Escribe tu mensaje..."></textarea>
+<button onclick="enviar()">Dejar regalo 🎁</button>
+<p id="estado"></p>
+</div>
+<div id="regalos"></div>
+<button class="admin" onclick="entrar()">Soy Felipe, ver mis regalos</button>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+firebase.initializeApp({
+apiKey:"AIzaSyDBISOHKKgJqvtgYY7rIO_7axqKW8yNdbI",
+authDomain:"mi-abeto-eternoarb.firebaseapp.com",
+projectId:"mi-abeto-eternoarb",
+storageBucket:"mi-abeto-eternoarb.firebasestorage.app",
+messagingSenderId:"638993340972",
+appId:"1:638993340972:web:9e40579a638549c5be4f89"
+});
+const db=firebase.firestore();
+async function enviar(){
+const nombre=document.getElementById('nombre').value.trim();
+const mensaje=document.getElementById('mensaje').value.trim();
+const estado=document.getElementById('estado');
+if(!nombre||!mensaje){estado.textContent='Escribe tu nombre y tu mensaje';return;}
+estado.textContent='Guardando tu regalo...';
+try{
+await db.collection('regalos').add({nombre:nombre,mensaje:mensaje,fecha:new Date()});
+estado.textContent='¡Gracias! Tu regalo quedó bajo el árbol 🎄';
+document.getElementById('nombre').value='';
+document.getElementById('mensaje').value='';
+}catch(e){estado.textContent='No se pudo guardar, intenta otra vez';}
+}
+async function entrar(){
+try{
+await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
+const snap=await db.collection('regalos').get();
+let html='<h2>Mis regalos 🎁</h2>';
+snap.forEach(d=>{const r=d.data();html+='<div class="card gift"><b>'+r.nombre+'</b><p>'+r.mensaje+'</p></div>';});
+if(snap.empty)html+='<p>Todavía no hay regalos</p>';
+document.getElementById('regalos').innerHTML=html;
+}catch(e){alert('No pudiste entrar: '+e.message);}
+}
+</script>
+</body>
+</html>
